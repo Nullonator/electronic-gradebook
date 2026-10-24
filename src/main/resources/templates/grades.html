@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Электронный журнал</title>
+</head>
+<body>
+<h1>Журнал успеваемости</h1>
+
+<h2>Студент: <span th:text="${student.fullName}"></span></h2>
+
+<table border="1">
+    <tr>
+        <th>Предмет</th>
+        <th>Оценка</th>
+    </tr>
+    <!-- Цикл по всем оценкам -->
+    <tr th:each="grade : ${grades}">
+        <td th:text="${grade.discipline}"></td>
+        <td th:text="${grade.value}"></td>
+    </tr>
+</table>
+</body>
+</html>
