@@ -25,24 +25,34 @@ public class GradebookController {
     @GetMapping("/grades")
     public String showGrades(Model model) {
         List<Student> students = studentRepository.findAll();
-        List<Grade> grades = gradeRepository.findAll();
 
+        // Если база пуста, создаем двух тестовых студентов
         if (students.isEmpty()) {
-            Student defaultStudent = new Student("Иванов Иван");
-            studentRepository.save(defaultStudent);
+            studentRepository.save(new Student("Иванов Иван"));
+            studentRepository.save(new Student("Петров Петр"));
             students = studentRepository.findAll();
         }
 
-        model.addAttribute("student", students.get(0));
-        model.addAttribute("grades", grades);
-
+        model.addAttribute("students", students);
+        // Передаем все оценки
+        model.addAttribute("grades", gradeRepository.findAll());
         return "grades";
     }
 
     @PostMapping("/add-grade")
-    public String addGrade(@RequestParam String discipline, @RequestParam int value) {
-        Grade newGrade = new Grade(value, discipline);
-        gradeRepository.save(newGrade);
+    public String addGrade(
+            @RequestParam String discipline,
+            @RequestParam int value,
+            @RequestParam Long studentId) { // Принимаем ID студента из формы
+
+        // Находим студента по ID
+        Student student = studentRepository.findById(studentId).orElse(null);
+
+        if (student != null) {
+            Grade newGrade = new Grade(value, discipline, student);
+            gradeRepository.save(newGrade);
+        }
+
         return "redirect:/grades";
     }
 }
