@@ -26,13 +26,6 @@ public class GradebookController {
     public String showGrades(Model model) {
         List<Student> students = studentRepository.findAll();
 
-        // Если база пуста, создаем двух тестовых студентов
-        if (students.isEmpty()) {
-            studentRepository.save(new Student("Иванов Иван"));
-            studentRepository.save(new Student("Петров Петр"));
-            students = studentRepository.findAll();
-        }
-
         model.addAttribute("students", students);
         // Передаем все оценки
         model.addAttribute("grades", gradeRepository.findAll());
@@ -53,6 +46,15 @@ public class GradebookController {
             gradeRepository.save(newGrade);
         }
 
+        return "redirect:/grades";
+    }
+
+    // Этот метод принимает имя нового студента из формы и сохраняет его
+    @PostMapping("/add-student")
+    public String addStudent(@RequestParam String fullName) {
+        if (fullName != null && !fullName.trim().isEmpty()) {
+            studentRepository.save(new Student(fullName));
+        }
         return "redirect:/grades";
     }
 }
