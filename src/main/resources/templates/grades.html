@@ -17,8 +17,15 @@
     <!-- Цикл по всем оценкам -->
     <tr th:each="grade : ${grades}">
         <td th:text="${grade.discipline}"></td>
-        <td th:text="${grade.value}"></td>
+        <td th:text="${grade.gradeValue}"></td>
     </tr>
 </table>
+<hr>
+<h3>Добавить оценку</h3>
+<form action="/add-grade" method="post">
+    <input type="text" name="discipline" placeholder="Предмет" required>
+    <input type="number" name="value" placeholder="Оценка (1-10)" min="1" max="10" required>
+    <button type="submit">Сохранить</button>
+</form>
 </body>
 </html>
