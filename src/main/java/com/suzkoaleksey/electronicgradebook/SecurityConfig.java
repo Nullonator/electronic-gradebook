@@ -17,11 +17,13 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+                .csrf(csrf -> csrf.disable())
+
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated() // Все страницы требуют входа
+                        .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .defaultSuccessUrl("/grades", true) // После входа кидает на журнал
+                        .defaultSuccessUrl("/grades", true)
                         .permitAll()
                 );
         return http.build();

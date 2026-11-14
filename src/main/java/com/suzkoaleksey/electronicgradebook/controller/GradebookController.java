@@ -41,7 +41,6 @@ public class GradebookController {
 
     @PostMapping("/add-grade")
     public String addGrade(@RequestParam String discipline, @RequestParam int value) {
-        // Создаем оценку с новым параметром
         Grade newGrade = new Grade(value, discipline);
         gradeRepository.save(newGrade);
         return "redirect:/grades";

@@ -12,7 +12,7 @@ public class Grade {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private int gradeValue; // <--- ИЗМЕНЕНО: было value
+    private int gradeValue;
     private String discipline;
 
     public Grade() {}
@@ -24,7 +24,6 @@ public class Grade {
 
     public Long getId() { return id; }
 
-    // ИЗМЕНЕНО: методы теперь называются getGradeValue / setGradeValue
     public int getGradeValue() { return gradeValue; }
     public void setGradeValue(int gradeValue) { this.gradeValue = gradeValue; }
 
