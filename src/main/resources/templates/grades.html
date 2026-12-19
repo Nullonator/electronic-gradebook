@@ -23,7 +23,6 @@
 <div class="container">
     <h1>Журнал успеваемости</h1>
 
-    <!-- Цикл по всем студентам -->
     <div th:each="student : ${students}">
         <h3 th:text="${student.fullName}"></h3>
         <table>
@@ -31,7 +30,6 @@
             <tr><th>Предмет</th><th>Оценка</th></tr>
             </thead>
             <tbody>
-            <!-- Цикл по оценкам, фильтруем только оценки текущего студента -->
             <tr th:each="grade : ${grades}" th:if="${grade.student.id == student.id}">
                 <td th:text="${grade.discipline}"></td>
                 <td th:text="${grade.gradeValue}"></td>
@@ -39,8 +37,6 @@
             </tbody>
         </table>
     </div>
-
-<!--    <hr style="margin-top: 30px; border: 0; border-top: 1px solid #eee;"> -->
 
     <h3>Добавить студента</h3>
     <form action="/add-student" method="post">
@@ -53,14 +49,12 @@
     <h3>Добавить оценку</h3>
     <form action="/add-grade" method="post">
         <div class="form-group">
-            <!-- Выпадающий список студентов -->
             <select name="studentId" required>
                 <option value="" disabled selected>Выберите студента</option>
                 <option th:each="student : ${students}"
                         th:value="${student.id}"
                         th:text="${student.fullName}"></option>
             </select>
-
             <input type="text" name="discipline" placeholder="Предмет" required>
             <input type="number" name="value" placeholder="Оценка (1-10)" min="1" max="10" required>
             <button type="submit">Сохранить</button>

@@ -25,9 +25,7 @@ public class GradebookController {
     @GetMapping("/grades")
     public String showGrades(Model model) {
         List<Student> students = studentRepository.findAll();
-
         model.addAttribute("students", students);
-        // Передаем все оценки
         model.addAttribute("grades", gradeRepository.findAll());
         return "grades";
     }
@@ -36,20 +34,15 @@ public class GradebookController {
     public String addGrade(
             @RequestParam String discipline,
             @RequestParam int value,
-            @RequestParam Long studentId) { // Принимаем ID студента из формы
+            @RequestParam Long studentId) {
 
-        // Находим студента по ID
         Student student = studentRepository.findById(studentId).orElse(null);
-
         if (student != null) {
-            Grade newGrade = new Grade(value, discipline, student);
-            gradeRepository.save(newGrade);
+            gradeRepository.save(new Grade(value, discipline, student));
         }
-
         return "redirect:/grades";
     }
 
-    // Этот метод принимает имя нового студента из формы и сохраняет его
     @PostMapping("/add-student")
     public String addStudent(@RequestParam String fullName) {
         if (fullName != null && !fullName.trim().isEmpty()) {

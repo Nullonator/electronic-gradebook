@@ -9,5 +9,4 @@ public class ElectronicGradebookApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(ElectronicGradebookApplication.class, args);
 	}
-
 }
