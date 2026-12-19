@@ -50,4 +50,9 @@ public class GradebookController {
         }
         return "redirect:/grades";
     }
+
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
+    }
 }
