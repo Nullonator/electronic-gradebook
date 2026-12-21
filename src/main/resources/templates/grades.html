@@ -3,14 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <title>Электронный журнал</title>
+    <script>
+        (function() {
+            var saved = localStorage.getItem('theme');
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
     <style>
+        :root {
+            --bg: #eef2f7;
+            --surface: #ffffff;
+            --surface-alt: #fbfcfd;
+            --text: #2c3e50;
+            --text-muted: #7f8c8d;
+            --text-faint: #95a5a6;
+            --border: #eef2f7;
+            --border-input: #dce1e6;
+            --input-bg: #fbfcfd;
+            --shadow: 0 2px 10px rgba(0,0,0,0.06);
+            --shadow-strong: 0 4px 18px rgba(44,62,80,0.25);
+            --topbar-from: #2c3e50;
+            --topbar-to: #34495e;
+            --topbar-text: #ffffff;
+            --topbar-muted: #cfd8e3;
+            --accent: #3498db;
+            --avg-color: #2980b9;
+            --primary: #2ecc71;
+            --primary-hover: #27ae60;
+            --danger: #e74c3c;
+            --danger-border: #f5b7b1;
+            --table-head-bg: #f7fafc;
+            --table-zebra: #fbfcfd;
+            --table-hover: #f1f8ff;
+        }
+        [data-theme="dark"] {
+            --bg: #12161f;
+            --surface: #1c2330;
+            --surface-alt: #222a38;
+            --text: #e6ecf3;
+            --text-muted: #8b98ab;
+            --text-faint: #6b788c;
+            --border: #2a3342;
+            --border-input: #354052;
+            --input-bg: #232b39;
+            --shadow: 0 2px 10px rgba(0,0,0,0.35);
+            --shadow-strong: 0 4px 18px rgba(0,0,0,0.5);
+            --topbar-from: #1a2230;
+            --topbar-to: #232d3d;
+            --topbar-text: #e6ecf3;
+            --topbar-muted: #9fb0c6;
+            --accent: #4aa8e8;
+            --avg-color: #5dade2;
+            --primary: #2ecc71;
+            --primary-hover: #27ae60;
+            --danger: #e74c3c;
+            --danger-border: #7d3b36;
+            --table-head-bg: #232b39;
+            --table-zebra: #202837;
+            --table-hover: #2a3445;
+        }
+
         * { box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #eef2f7;
-            color: #2c3e50;
+            background: var(--bg);
+            color: var(--text);
             margin: 0;
             padding: 0;
+            transition: background 0.2s, color 0.2s;
         }
         .page {
             max-width: 1000px;
@@ -23,11 +85,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: #fff;
+            background: linear-gradient(135deg, var(--topbar-from) 0%, var(--topbar-to) 100%);
+            color: var(--topbar-text);
             padding: 18px 28px;
             border-radius: 14px;
-            box-shadow: 0 4px 18px rgba(44,62,80,0.25);
+            box-shadow: var(--shadow-strong);
             margin-bottom: 24px;
         }
         .brand {
@@ -35,19 +97,19 @@
             font-weight: 700;
             letter-spacing: 0.3px;
         }
-        .brand span { color: #5dade2; }
+        .brand span { color: var(--accent); }
         .topbar-right {
             display: flex;
             align-items: center;
-            gap: 18px;
+            gap: 16px;
             font-size: 14px;
-            color: #cfd8e3;
+            color: var(--topbar-muted);
         }
-        .topbar-right b { color: #fff; }
+        .topbar-right b { color: var(--topbar-text); }
         .logout-form { margin: 0; }
         .logout-form button {
             background: rgba(255,255,255,0.12);
-            color: #fff;
+            color: var(--topbar-text);
             border: 1px solid rgba(255,255,255,0.25);
             border-radius: 8px;
             padding: 7px 16px;
@@ -57,9 +119,22 @@
         }
         .logout-form button:hover { background: rgba(255,255,255,0.22); }
 
+        .theme-toggle {
+            background: rgba(255,255,255,0.12);
+            color: var(--topbar-text);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.15s;
+            line-height: 1;
+        }
+        .theme-toggle:hover { background: rgba(255,255,255,0.22); }
+
         h1.page-title {
             text-align: center;
-            color: #2c3e50;
+            color: var(--text);
             margin: 0 0 22px;
             font-size: 26px;
             font-weight: 700;
@@ -68,19 +143,20 @@
         /* Статистика */
         .stats {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 14px;
             margin-bottom: 22px;
         }
         .stat-card {
-            background: #fff;
+            background: var(--surface);
             border-radius: 12px;
             padding: 18px 22px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            box-shadow: var(--shadow);
             display: flex;
             flex-direction: column;
             gap: 4px;
-            border-left: 4px solid #3498db;
+            border-left: 4px solid var(--accent);
+            transition: background 0.2s;
         }
         .stat-card:nth-child(2) { border-left-color: #2ecc71; }
         .stat-card:nth-child(3) { border-left-color: #f39c12; }
@@ -88,26 +164,27 @@
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            color: #95a5a6;
+            color: var(--text-faint);
         }
         .stat-value {
             font-size: 24px;
             font-weight: 700;
-            color: #2c3e50;
+            color: var(--text);
         }
 
         /* Секции */
         .section {
-            background: #fff;
+            background: var(--surface);
             border-radius: 14px;
             padding: 22px 26px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            box-shadow: var(--shadow);
             margin-bottom: 22px;
+            transition: background 0.2s;
         }
         .section h3 {
             margin: 0 0 16px;
             font-size: 17px;
-            color: #2c3e50;
+            color: var(--text);
             display: flex;
             align-items: center;
             gap: 8px;
@@ -116,7 +193,7 @@
             content: '';
             width: 4px;
             height: 18px;
-            background: #3498db;
+            background: var(--accent);
             border-radius: 2px;
         }
 
@@ -138,22 +215,22 @@
         }
         input[type="text"], input[type="number"], input[type="password"], input[type="date"], select {
             padding: 10px 12px;
-            border: 1px solid #dce1e6;
+            border: 1px solid var(--border-input);
             border-radius: 8px;
             font-size: 14px;
-            background: #fbfcfd;
+            background: var(--input-bg);
+            color: var(--text);
             width: 100%;
             outline: none;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
         input:focus, select:focus {
-            border-color: #3498db;
-            box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
-            background: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.18);
         }
         button.primary {
             padding: 10px 18px;
-            background: #2ecc71;
+            background: var(--primary);
             color: #fff;
             border: none;
             border-radius: 8px;
@@ -164,7 +241,7 @@
             transition: background 0.15s;
             width: 100%;
         }
-        button.primary:hover { background: #27ae60; }
+        button.primary:hover { background: var(--primary-hover); }
 
         .search-form {
             display: grid;
@@ -178,24 +255,24 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            background: #fff;
+            background: var(--surface);
         }
         th, td {
             padding: 12px 14px;
             text-align: left;
-            border-bottom: 1px solid #eef2f7;
+            border-bottom: 1px solid var(--border);
             font-size: 14px;
         }
         th {
-            background: #f7fafc;
-            color: #7f8c8d;
+            background: var(--table-head-bg);
+            color: var(--text-muted);
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 0.4px;
             font-weight: 600;
         }
-        tbody tr:nth-child(even) { background: #fbfcfd; }
-        tbody tr:hover { background: #f1f8ff; }
+        tbody tr:nth-child(even) { background: var(--table-zebra); }
+        tbody tr:hover { background: var(--table-hover); }
 
         .summary-table th { text-align: center; }
         .summary-table td { text-align: center; vertical-align: middle; }
@@ -225,22 +302,33 @@
         .g-9  { background: #7dcea0; color: #0b3d1f; }
         .g-10 { background: #52be80; color: #fff; }
 
-        .cell-empty { color: #cbd5e0; }
+        [data-theme="dark"] .g-1,
+        [data-theme="dark"] .g-2  { background: #8e3b34; color: #ffd9d4; }
+        [data-theme="dark"] .g-3,
+        [data-theme="dark"] .g-4  { background: #8a5a1c; color: #ffe8c2; }
+        [data-theme="dark"] .g-5,
+        [data-theme="dark"] .g-6  { background: #7a6a1a; color: #fff5c2; }
+        [data-theme="dark"] .g-7,
+        [data-theme="dark"] .g-8  { background: #2f7d4f; color: #d4f5e0; }
+        [data-theme="dark"] .g-9  { background: #2f9e63; color: #e6fff0; }
+        [data-theme="dark"] .g-10 { background: #27ae60; color: #fff; }
+
+        .cell-empty { color: var(--text-faint); }
         .student-login {
             font-size: 12px;
-            color: #95a5a6;
+            color: var(--text-faint);
             font-weight: 400;
             margin-left: 8px;
         }
         .avg-cell {
             font-weight: 700;
-            color: #2980b9;
+            color: var(--avg-color);
         }
 
         .delete-btn {
             background: transparent;
-            color: #e74c3c;
-            border: 1px solid #f5b7b1;
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
             border-radius: 6px;
             padding: 5px 10px;
             font-size: 12px;
@@ -248,13 +336,13 @@
             transition: background 0.15s, color 0.15s;
         }
         .delete-btn:hover {
-            background: #e74c3c;
+            background: var(--danger);
             color: #fff;
         }
 
         .empty-state {
             text-align: center;
-            color: #95a5a6;
+            color: var(--text-faint);
             padding: 36px 10px;
             font-size: 15px;
         }
@@ -267,6 +355,7 @@
         <div class="brand">Электронный <span>журнал</span></div>
         <div class="topbar-right">
             <span>Вы вошли как: <b th:text="${currentUsername}"></b></span>
+            <button type="button" class="theme-toggle" id="themeToggle" title="Переключить тему">🌙</button>
             <form th:action="@{/logout}" method="post" class="logout-form">
                 <button type="submit">Выйти</button>
             </form>
@@ -284,13 +373,13 @@
             <span class="stat-label">Студентов</span>
             <span class="stat-value" th:text="${#lists.size(students)}"></span>
         </div>
-        <div class="stat-card">
+      <!--  <div class="stat-card">
             <span class="stat-label">Предметов</span>
             <span class="stat-value" th:text="${#lists.size(disciplines)}"></span>
-        </div>
+        </div> -->
     </div>
 
-    <!-- Формы добавления: только для преподавателя -->
+    <!-- Формы добавления -->
     <div th:if="${canEdit}" class="forms-grid">
         <div class="section">
             <h3>Добавить студента</h3>
@@ -409,6 +498,28 @@
         </table>
     </div>
 </div>
+
+<script>
+    (function() {
+        var toggle = document.getElementById('themeToggle');
+        function updateIcon() {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            toggle.textContent = dark ? '☀' : '🌙';
+        }
+        updateIcon();
+        toggle.addEventListener('click', function() {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (dark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateIcon();
+        });
+    })();
+</script>
 
 </body>
 </html>

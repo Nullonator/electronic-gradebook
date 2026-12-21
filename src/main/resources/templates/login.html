@@ -3,45 +3,247 @@
 <head>
     <meta charset="UTF-8">
     <title>Вход — Электронный журнал</title>
+    <script>
+        (function() {
+            var saved = localStorage.getItem('theme');
+            if (saved === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 40px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
-        .login-container { background-color: #ffffff; padding: 40px 45px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-bottom: 25px; font-size: 24px; }
-        .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-        label { font-size: 14px; color: #555; }
-        input[type="text"], input[type="password"] { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
-        button { width: 100%; padding: 12px; background-color: #2ecc71; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 5px; }
-        button:hover { background-color: #27ae60; }
-        .error { color: #e74c3c; font-size: 14px; text-align: center; margin-bottom: 15px; }
-        .logout { color: #27ae60; font-size: 14px; text-align: center; margin-bottom: 15px; }
-        .hint { text-align: center; font-size: 13px; color: #888; margin-top: 20px; }
+        :root {
+            --bg: #eef2f7;
+            --surface: #ffffff;
+            --text: #2c3e50;
+            --text-muted: #7f8c8d;
+            --text-faint: #95a5a6;
+            --border-input: #dce1e6;
+            --input-bg: #fbfcfd;
+            --shadow: 0 10px 30px rgba(44,62,80,0.12);
+            --accent: #3498db;
+            --primary: #2ecc71;
+            --primary-hover: #27ae60;
+        }
+        [data-theme="dark"] {
+            --bg: #12161f;
+            --surface: #1c2330;
+            --text: #e6ecf3;
+            --text-muted: #8b98ab;
+            --text-faint: #6b788c;
+            --border-input: #354052;
+            --input-bg: #232b39;
+            --shadow: 0 10px 30px rgba(0,0,0,0.5);
+            --accent: #4aa8e8;
+            --primary: #2ecc71;
+            --primary-hover: #27ae60;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: -44px;
+            right: 0;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border-input);
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: background 0.15s;
+            line-height: 1;
+        }
+        .theme-toggle:hover { background: var(--input-bg); }
+
+        .login-container {
+            background: var(--surface);
+            padding: 0 0 32px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: background 0.2s;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            padding: 28px 32px 22px;
+            text-align: center;
+            color: #fff;
+        }
+        .login-header h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .login-header h1 span { color: var(--accent); }
+        .login-header p {
+            margin: 6px 0 0;
+            font-size: 13px;
+            color: #cfd8e3;
+        }
+
+        .login-body {
+            padding: 26px 32px 0;
+        }
+
+        .error {
+            background: #fadbd8;
+            color: #922b21;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        [data-theme="dark"] .error {
+            background: #5a2a26;
+            color: #ffd9d4;
+        }
+        .logout {
+            background: #d5f5e3;
+            color: #196f3d;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        [data-theme="dark"] .logout {
+            background: #1f4d33;
+            color: #b7f0d0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        input[type="text"], input[type="password"] {
+            padding: 11px 12px;
+            border: 1px solid var(--border-input);
+            border-radius: 8px;
+            font-size: 15px;
+            background: var(--input-bg);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.18);
+        }
+
+        button.submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+            margin-top: 4px;
+        }
+        button.submit:hover { background: var(--primary-hover); }
+
+        .hint {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-faint);
+            margin: 20px 0 0;
+            line-height: 1.6;
+        }
+        .hint b { color: var(--text-muted); }
     </style>
 </head>
 <body>
-<div class="login-container">
-    <h1>Электронный журнал</h1>
 
-    <div th:if="${param.error}" class="error">Неверный логин или пароль</div>
-    <div th:if="${param.logout}" class="logout">Вы вышли из системы</div>
+<div class="login-wrapper">
+    <button type="button" class="theme-toggle" id="themeToggle" title="Переключить тему">🌙</button>
 
-    <form th:action="@{/login}" method="post">
-        <div class="form-group">
-            <label for="username">Логин</label>
-            <input type="text" id="username" name="username" placeholder="teacher" required autofocus>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>Электронный <span>журнал</span></h1>
+            <p>Вход в систему</p>
         </div>
-        <div class="form-group">
-            <label for="password">Пароль</label>
-            <input type="password" id="password" name="password" placeholder="password" required>
-        </div>
-        <button type="submit">Войти</button>
-    </form>
 
-    <p class="hint">
-        Тестовые доступы:<br>
-        <b>teacher / password</b> — преподаватель<br>
-        <b>dean / password</b> — деканат<br>
-        <span style="font-size: 12px;">Студенты создаются преподавателем</span>
-    </p>
+        <div class="login-body">
+            <div th:if="${param.error}" class="error">Неверный логин или пароль</div>
+            <div th:if="${param.logout}" class="logout">Вы вышли из системы</div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label for="username">Логин</label>
+                    <input type="text" id="username" name="username" placeholder="teacher" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" placeholder="password" required>
+                </div>
+                <button type="submit" class="submit">Войти</button>
+            </form>
+
+            <p class="hint">
+                Тестовые доступы:<br>
+                <b>teacher / password</b> — преподаватель<br>
+                <b>dean / password</b> — деканат<br>
+                <span style="font-size: 12px;">Студенты создаются преподавателем</span>
+            </p>
+        </div>
+    </div>
 </div>
+
+<script>
+    (function() {
+        var toggle = document.getElementById('themeToggle');
+        function updateIcon() {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            toggle.textContent = dark ? '☀' : '🌙';
+        }
+        updateIcon();
+        toggle.addEventListener('click', function() {
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (dark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateIcon();
+        });
+    })();
+</script>
+
 </body>
 </html>
