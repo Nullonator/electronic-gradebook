@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -45,7 +46,7 @@ public class GradebookController {
     }
 
     @GetMapping("/grades")
-    public String showGrades(Model model) {
+    public String showGrades(@RequestParam(required = false) String search, Model model) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
 
@@ -76,9 +77,21 @@ public class GradebookController {
                     .toList();
         }
 
-        // Средний балл по каждому студенту (по предметам, округление до целых, затем до сотых)
+        // --- Поиск ---
+        String q = (search == null) ? "" : search.trim().toLowerCase();
+        if (!q.isEmpty()) {
+            students = students.stream()
+                    .filter(s -> s.getFullName().toLowerCase().contains(q)
+                            || (s.getUsername() != null && s.getUsername().toLowerCase().contains(q)))
+                    .toList();
+
+            grades = grades.stream()
+                    .filter(g -> g.getDiscipline().toLowerCase().contains(q))
+                    .toList();
+        }
+
+        // --- Средние по предметам и студентам ---
         Map<Long, Double> averages = new HashMap<>();
-        // Средний балл по каждому предмету для каждого студента (для отображения)
         Map<Long, Map<String, Integer>> subjectAverages = new HashMap<>();
 
         for (Student s : students) {
@@ -86,7 +99,6 @@ public class GradebookController {
                     .filter(g -> g.getStudent() != null && g.getStudent().getId().equals(s.getId()))
                     .toList();
 
-            // Группируем по предметам
             Map<String, List<Grade>> byDiscipline = studentGrades.stream()
                     .collect(Collectors.groupingBy(Grade::getDiscipline));
 
@@ -94,39 +106,51 @@ public class GradebookController {
             List<Integer> roundedAverages = new ArrayList<>();
 
             for (Map.Entry<String, List<Grade>> entry : byDiscipline.entrySet()) {
-                double sum = entry.getValue().stream()
-                        .mapToInt(Grade::getGradeValue)
-                        .sum();
+                double sum = entry.getValue().stream().mapToInt(Grade::getGradeValue).sum();
                 double avg = sum / entry.getValue().size();
-                int rounded = (int) Math.floor(avg + 0.5); // округление половины вверх
+                int rounded = (int) Math.floor(avg + 0.5);
                 subjAvg.put(entry.getKey(), rounded);
                 roundedAverages.add(rounded);
             }
 
-            double studentAvg = roundedAverages.stream()
-                    .mapToInt(Integer::intValue)
-                    .average()
-                    .orElse(0.0);
+            double studentAvg = roundedAverages.stream().mapToInt(Integer::intValue).average().orElse(0.0);
             double studentAvgRounded = BigDecimal.valueOf(studentAvg)
-                    .setScale(2, RoundingMode.HALF_UP)
-                    .doubleValue();
+                    .setScale(2, RoundingMode.HALF_UP).doubleValue();
 
             averages.put(s.getId(), studentAvgRounded);
             subjectAverages.put(s.getId(), subjAvg);
         }
 
-        // Общий средний балл по журналу: среднее от всех предметных средних по всем студентам
+        // --- Сводная таблица: список всех предметов ---
+        List<String> disciplines = grades.stream()
+                .map(Grade::getDiscipline)
+                .distinct()
+                .sorted()
+                .toList();
+
+        // Для каждого студента — Map<предмет, список оценок> (для ячеек сводной таблицы)
+        Map<Long, Map<String, List<Integer>>> tableData = new LinkedHashMap<>();
+        for (Student s : students) {
+            Map<String, List<Integer>> row = new LinkedHashMap<>();
+            for (String d : disciplines) {
+                List<Integer> values = grades.stream()
+                        .filter(g -> g.getStudent() != null
+                                && g.getStudent().getId().equals(s.getId())
+                                && g.getDiscipline().equals(d))
+                        .map(Grade::getGradeValue)
+                        .toList();
+                row.put(d, values);
+            }
+            tableData.put(s.getId(), row);
+        }
+
+        // Общий средний
         List<Integer> allSubjectAverages = new ArrayList<>();
         for (Map<String, Integer> map : subjectAverages.values()) {
             allSubjectAverages.addAll(map.values());
         }
-        double overallAverage = allSubjectAverages.stream()
-                .mapToInt(Integer::intValue)
-                .average()
-                .orElse(0.0);
-        double overallAverageRounded = BigDecimal.valueOf(overallAverage)
-                .setScale(2, RoundingMode.HALF_UP)
-                .doubleValue();
+        double overall = allSubjectAverages.stream().mapToInt(Integer::intValue).average().orElse(0.0);
+        double overallRounded = BigDecimal.valueOf(overall).setScale(2, RoundingMode.HALF_UP).doubleValue();
 
         model.addAttribute("students", students);
         model.addAttribute("grades", grades);
@@ -134,7 +158,10 @@ public class GradebookController {
         model.addAttribute("currentUsername", username);
         model.addAttribute("averages", averages);
         model.addAttribute("subjectAverages", subjectAverages);
-        model.addAttribute("overallAverage", overallAverageRounded);
+        model.addAttribute("overallAverage", overallRounded);
+        model.addAttribute("disciplines", disciplines);
+        model.addAttribute("tableData", tableData);
+        model.addAttribute("search", search);
         return "grades";
     }
 
