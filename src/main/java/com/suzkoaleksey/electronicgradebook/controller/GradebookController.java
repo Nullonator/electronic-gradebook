@@ -77,7 +77,7 @@ public class GradebookController {
                     .toList();
         }
 
-        // --- Поиск ---
+        // Поиск
         String q = (search == null) ? "" : search.trim().toLowerCase();
         if (!q.isEmpty()) {
             students = students.stream()
@@ -90,7 +90,7 @@ public class GradebookController {
                     .toList();
         }
 
-        // --- Средние по предметам и студентам ---
+        // Средние по предметам и студентам
         Map<Long, Double> averages = new HashMap<>();
         Map<Long, Map<String, Integer>> subjectAverages = new HashMap<>();
 
@@ -121,17 +121,21 @@ public class GradebookController {
             subjectAverages.put(s.getId(), subjAvg);
         }
 
-        // --- Сводная таблица: список всех предметов ---
+        // Список предметов
         List<String> disciplines = grades.stream()
                 .map(Grade::getDiscipline)
                 .distinct()
                 .sorted()
                 .toList();
 
-        // Для каждого студента — Map<предмет, список оценок> (для ячеек сводной таблицы)
-        Map<Long, Map<String, List<Integer>>> tableData = new LinkedHashMap<>();
+        // Сводная таблица: готовые строки (student + cells)
+        List<Map<String, Object>> summaryRows = new ArrayList<>();
         for (Student s : students) {
-            Map<String, List<Integer>> row = new LinkedHashMap<>();
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("student", s);
+            row.put("average", averages.get(s.getId()));
+
+            List<Map<String, Object>> cells = new ArrayList<>();
             for (String d : disciplines) {
                 List<Integer> values = grades.stream()
                         .filter(g -> g.getStudent() != null
@@ -139,9 +143,15 @@ public class GradebookController {
                                 && g.getDiscipline().equals(d))
                         .map(Grade::getGradeValue)
                         .toList();
-                row.put(d, values);
+
+                Map<String, Object> cell = new LinkedHashMap<>();
+                cell.put("discipline", d);
+                cell.put("values", values);
+                cell.put("isEmpty", values.isEmpty());
+                cells.add(cell);
             }
-            tableData.put(s.getId(), row);
+            row.put("cells", cells);
+            summaryRows.add(row);
         }
 
         // Общий средний
@@ -160,7 +170,7 @@ public class GradebookController {
         model.addAttribute("subjectAverages", subjectAverages);
         model.addAttribute("overallAverage", overallRounded);
         model.addAttribute("disciplines", disciplines);
-        model.addAttribute("tableData", tableData);
+        model.addAttribute("summaryRows", summaryRows);
         model.addAttribute("search", search);
         return "grades";
     }

@@ -23,15 +23,21 @@
         .delete-btn:hover { background-color: #c0392b; }
         .user-info { text-align: right; font-size: 14px; color: #777; margin-bottom: 10px; }
         .student-login { font-size: 14px; color: #777; font-weight: normal; margin-left: 10px; }
-        .avg-badge { font-size: 14px; color: #2980b9; margin-left: 10px; font-weight: normal; }
         .overall { background-color: #eaf4fc; padding: 10px 15px; border-radius: 5px; margin-bottom: 20px; font-size: 16px; }
         .search-form { display: flex; gap: 10px; margin-bottom: 20px; }
         .search-form input { flex: 1; }
         .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-right: 4px; }
-        .badge-5 { background-color: #d4efdf; color: #1e8449; }
-        .badge-4 { background-color: #d6eaf8; color: #1f618d; }
-        .badge-3 { background-color: #fdebd0; color: #b9770e; }
-        .badge-2, .badge-1 { background-color: #fadbd8; color: #922b21; }
+        /* Мягкая шкала от бледно-красного к зелёному */
+        .badge-1  { background-color: #fadbd8; color: #922b21; }
+        .badge-2  { background-color: #fadbd8; color: #922b21; }
+        .badge-3  { background-color: #fdebd0; color: #b9770e; }
+        .badge-4  { background-color: #fdebd0; color: #b9770e; }
+        .badge-5  { background-color: #fcf3cf; color: #7d6608; }
+        .badge-6  { background-color: #fcf3cf; color: #7d6608; }
+        .badge-7  { background-color: #d5f5e3; color: #196f3d; }
+        .badge-8  { background-color: #d5f5e3; color: #196f3d; }
+        .badge-9  { background-color: #abebc6; color: #145a32; }
+        .badge-10 { background-color: #7dcea0; color: #0b3d1f; }
         .cell-empty { color: #bbb; }
         .summary-table th { text-align: center; }
         .summary-table td { text-align: center; vertical-align: middle; }
@@ -62,8 +68,8 @@
         <button type="submit">Найти</button>
     </form>
 
-    <!-- Сводная таблица: студенты × предметы -->
-    <div th:if="${!#lists.isEmpty(students)}">
+    <!-- Сводная таблица -->
+    <div th:if="${!#lists.isEmpty(summaryRows)}">
         <table class="summary-table">
             <thead>
             <tr>
@@ -74,24 +80,26 @@
             </tr>
             </thead>
             <tbody>
-            <tr th:each="student : ${students}">
+            <tr th:each="row : ${summaryRows}">
                 <td>
-                    <span th:text="${student.fullName}"></span>
-                    <span th:if="${canEdit and student.username != null and !student.username.isEmpty()}"
+                    <span th:text="${row.student.fullName}"></span>
+                    <span th:if="${canEdit and row.student.username != null and !row.student.username.isEmpty()}"
                           class="student-login"
-                          th:text="'(' + ${student.username} + ')'"></span>
+                          th:text="'(' + ${row.student.username} + ')'"></span>
                 </td>
-                <td th:each="d : ${disciplines}">
-                    <span th:each="v : ${tableData[student.id][d]}"
-                          th:class="'badge badge-' + ${v}"
-                          th:text="${v}"></span>
-                    <span th:if="${#lists.isEmpty(tableData[student.id][d])}" class="cell-empty">—</span>
+                <td th:each="cell : ${row.cells}">
+                    <th:block th:if="${!cell.isEmpty}">
+                        <span th:each="v : ${cell.values}"
+                              th:class="'badge badge-' + ${v}"
+                              th:text="${v}"></span>
+                    </th:block>
+                    <span th:if="${cell.isEmpty}" class="cell-empty">—</span>
                 </td>
                 <td>
-                    <b th:text="${#numbers.formatDecimal(averages[student.id], 1, 2)}"></b>
+                    <b th:text="${#numbers.formatDecimal(row.average, 1, 2)}"></b>
                 </td>
                 <td th:if="${canEdit}">
-                    <form th:action="@{/delete-student/{id}(id=${student.id})}" method="post" style="margin: 0;">
+                    <form th:action="@{/delete-student/{id}(id=${row.student.id})}" method="post" style="margin: 0;">
                         <button type="submit" class="delete-btn">Удалить</button>
                     </form>
                 </td>
@@ -99,7 +107,7 @@
             </tbody>
         </table>
 
-        <!-- Средние по предметам для каждого студента -->
+        <!-- Средние по предметам -->
         <div th:each="student : ${students}"
              th:if="${subjectAverages[student.id] != null and !subjectAverages[student.id].isEmpty()}"
              style="font-size: 13px; color: #555; margin-bottom: 4px;">
@@ -114,7 +122,7 @@
         <p style="color: #777;">Студентов пока нет. Добавьте первого студента через форму ниже.</p>
     </div>
 
-    <!-- Детальная таблица (оценки с датами) -->
+    <!-- Детальная таблица -->
     <h3 th:if="${!#lists.isEmpty(grades)}">Последние оценки</h3>
     <table th:if="${!#lists.isEmpty(grades)}">
         <thead>
