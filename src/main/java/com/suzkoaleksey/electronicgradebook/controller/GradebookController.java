@@ -88,15 +88,15 @@ public class GradebookController {
     @PostMapping("/add-student")
     public String addStudent(
             @RequestParam String fullName,
-            @RequestParam String username,
-            @RequestParam String password) {
+            @RequestParam String studentUsername,
+            @RequestParam String studentPassword) {
         if (fullName != null && !fullName.trim().isEmpty()
-                && username != null && !username.trim().isEmpty()
-                && password != null && !password.trim().isEmpty()
-                && studentRepository.findByUsername(username).isEmpty()
-                && userRepository.findByUsername(username).isEmpty()) {
-            studentRepository.save(new Student(fullName, username));
-            userRepository.save(new User(username, password, "STUDENT"));
+                && studentUsername != null && !studentUsername.trim().isEmpty()
+                && studentPassword != null && !studentPassword.trim().isEmpty()
+                && studentRepository.findByUsername(studentUsername).isEmpty()
+                && userRepository.findByUsername(studentUsername).isEmpty()) {
+            studentRepository.save(new Student(fullName, studentUsername));
+            userRepository.save(new User(studentUsername, studentPassword, "STUDENT"));
         }
         return "redirect:/grades";
     }

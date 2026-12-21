@@ -22,6 +22,7 @@
         .delete-btn { background-color: #e74c3c; padding: 6px 10px; font-size: 14px; }
         .delete-btn:hover { background-color: #c0392b; }
         .user-info { text-align: right; font-size: 14px; color: #777; margin-bottom: 10px; }
+        .student-login { font-size: 14px; color: #777; font-weight: normal; margin-left: 10px; }
     </style>
 </head>
 <body>
@@ -37,7 +38,12 @@
 
     <div th:each="student : ${students}">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 th:text="${student.fullName}"></h3>
+            <h3>
+                <span th:text="${student.fullName}"></span>
+                <span th:if="${canEdit and student.username != null and !student.username.isEmpty()}"
+                      class="student-login"
+                      th:text="'(' + ${student.username} + ')'"></span>
+            </h3>
             <form th:if="${canEdit}" th:action="@{/delete-student/{id}(id=${student.id})}" method="post" style="margin: 0;">
                 <button type="submit" class="delete-btn">Удалить студента</button>
             </form>
@@ -62,11 +68,11 @@
 
     <div th:if="${canEdit}">
         <h3>Добавить студента</h3>
-        <form action="/add-student" method="post">
+        <form action="/add-student" method="post" autocomplete="off">
             <div class="form-group">
-                <input type="text" name="fullName" placeholder="ФИО студента" required>
-                <input type="text" name="username" placeholder="Логин" required>
-                <input type="password" name="password" placeholder="Пароль" required>
+                <input type="text" name="fullName" placeholder="ФИО студента" required autocomplete="off">
+                <input type="text" name="studentUsername" placeholder="Логин" required autocomplete="off">
+                <input type="password" name="studentPassword" placeholder="Пароль" required autocomplete="new-password">
                 <button type="submit">Добавить студента</button>
             </div>
         </form>
@@ -78,7 +84,7 @@
                     <option value="" disabled selected>Выберите студента</option>
                     <option th:each="student : ${students}"
                             th:value="${student.id}"
-                            th:text="${student.fullName}"></option>
+                            th:text="${student.fullName} + ${student.username}"></option>
                 </select>
                 <input type="text" name="discipline" placeholder="Предмет" required>
                 <input type="number" name="value" placeholder="Оценка (1-10)" min="1" max="10" required>
