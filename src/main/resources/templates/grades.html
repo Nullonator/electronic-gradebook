@@ -13,7 +13,7 @@
         th { background-color: #3498db; color: white; }
         tr:hover { background-color: #f1f1f1; }
         .form-group { display: flex; gap: 10px; margin-top: 15px; }
-        input[type="text"], input[type="number"], select { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; flex: 1; }
+        input[type="text"], input[type="number"], input[type="password"], select { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; flex: 1; }
         button { padding: 10px 20px; background-color: #2ecc71; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
         button:hover { background-color: #27ae60; }
         .logout-form { text-align: right; margin-bottom: 10px; }
@@ -65,7 +65,8 @@
         <form action="/add-student" method="post">
             <div class="form-group">
                 <input type="text" name="fullName" placeholder="ФИО студента" required>
-                <input type="text" name="username" placeholder="Логин (для входа)" required>
+                <input type="text" name="username" placeholder="Логин" required>
+                <input type="password" name="password" placeholder="Пароль" required>
                 <button type="submit">Добавить студента</button>
             </div>
         </form>

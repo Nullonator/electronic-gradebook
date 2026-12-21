@@ -2,8 +2,10 @@ package com.suzkoaleksey.electronicgradebook.controller;
 
 import com.suzkoaleksey.electronicgradebook.model.Grade;
 import com.suzkoaleksey.electronicgradebook.model.Student;
+import com.suzkoaleksey.electronicgradebook.model.User;
 import com.suzkoaleksey.electronicgradebook.repository.GradeRepository;
 import com.suzkoaleksey.electronicgradebook.repository.StudentRepository;
+import com.suzkoaleksey.electronicgradebook.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,6 +28,9 @@ public class GradebookController {
     @Autowired
     private GradeRepository gradeRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @GetMapping("/login")
     public String loginPage() {
         return "login";
@@ -45,7 +50,6 @@ public class GradebookController {
         List<Grade> grades;
 
         if (isStudent) {
-            // Студент видит только себя и свои оценки
             Student me = studentRepository.findByUsername(username).orElse(null);
             if (me != null) {
                 students = List.of(me);
@@ -57,7 +61,6 @@ public class GradebookController {
                 grades = Collections.emptyList();
             }
         } else {
-            // Преподаватель и деканат видят всех
             students = studentRepository.findAll();
             grades = gradeRepository.findAll();
         }
@@ -85,10 +88,15 @@ public class GradebookController {
     @PostMapping("/add-student")
     public String addStudent(
             @RequestParam String fullName,
-            @RequestParam String username) {
+            @RequestParam String username,
+            @RequestParam String password) {
         if (fullName != null && !fullName.trim().isEmpty()
-                && username != null && !username.trim().isEmpty()) {
+                && username != null && !username.trim().isEmpty()
+                && password != null && !password.trim().isEmpty()
+                && studentRepository.findByUsername(username).isEmpty()
+                && userRepository.findByUsername(username).isEmpty()) {
             studentRepository.save(new Student(fullName, username));
+            userRepository.save(new User(username, password, "STUDENT"));
         }
         return "redirect:/grades";
     }
@@ -101,12 +109,20 @@ public class GradebookController {
 
     @PostMapping("/delete-student/{id}")
     public String deleteStudent(@PathVariable Long id) {
-        // Сначала удаляем оценки студента
         Student student = studentRepository.findById(id).orElse(null);
         if (student != null) {
+            // Удаляем оценки студента
             gradeRepository.findAll().stream()
                     .filter(g -> g.getStudent() != null && g.getStudent().getId().equals(id))
                     .forEach(g -> gradeRepository.deleteById(g.getId()));
+
+            // Удаляем учётную запись пользователя, если логин был
+            if (student.getUsername() != null && !student.getUsername().isEmpty()) {
+                userRepository.findByUsername(student.getUsername())
+                        .ifPresent(userRepository::delete);
+            }
+
+            // Удаляем самого студента
             studentRepository.deleteById(id);
         }
         return "redirect:/grades";
