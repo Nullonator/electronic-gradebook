@@ -21,6 +21,7 @@ public class SecurityConfig {
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2-console/**").permitAll()
+                        .requestMatchers("/add-student", "/add-grade", "/delete-grade/**", "/delete-student/**").hasRole("TEACHER")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -37,10 +38,21 @@ public class SecurityConfig {
 
     @Bean
     public UserDetailsService userDetailsService() {
-        UserDetails user = User.withUsername("teacher")
+        UserDetails teacher = User.withUsername("teacher")
                 .password("{noop}password")
-                .roles("USER")
+                .roles("TEACHER")
                 .build();
-        return new InMemoryUserDetailsManager(user);
+
+        UserDetails student = User.withUsername("student")
+                .password("{noop}password")
+                .roles("STUDENT")
+                .build();
+
+        UserDetails dean = User.withUsername("dean")
+                .password("{noop}password")
+                .roles("DEAN")
+                .build();
+
+        return new InMemoryUserDetailsManager(teacher, student, dean);
     }
 }
