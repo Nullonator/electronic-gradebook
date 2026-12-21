@@ -81,21 +81,22 @@ public class GradebookController {
                     .toList();
         }
 
-        // Поиск по студенту
-        String qs = (studentSearch == null) ? "" : studentSearch.trim().toLowerCase();
-        if (!qs.isEmpty()) {
-            students = students.stream()
-                    .filter(s -> s.getFullName().toLowerCase().contains(qs)
-                            || (s.getUsername() != null && s.getUsername().toLowerCase().contains(qs)))
-                    .toList();
-        }
+        // Поиск по студенту (только для не-студентов)
+        if (!isStudent) {
+            String qs = (studentSearch == null) ? "" : studentSearch.trim().toLowerCase();
+            if (!qs.isEmpty()) {
+                students = students.stream()
+                        .filter(s -> s.getFullName().toLowerCase().contains(qs)
+                                || (s.getUsername() != null && s.getUsername().toLowerCase().contains(qs)))
+                        .toList();
+            }
 
-        // Поиск по предмету
-        String qd = (disciplineSearch == null) ? "" : disciplineSearch.trim().toLowerCase();
-        if (!qd.isEmpty()) {
-            grades = grades.stream()
-                    .filter(g -> g.getDiscipline().toLowerCase().contains(qd))
-                    .toList();
+            String qd = (disciplineSearch == null) ? "" : disciplineSearch.trim().toLowerCase();
+            if (!qd.isEmpty()) {
+                grades = grades.stream()
+                        .filter(g -> g.getDiscipline().toLowerCase().contains(qd))
+                        .toList();
+            }
         }
 
         // Средние по предметам и студентам
@@ -173,6 +174,7 @@ public class GradebookController {
         model.addAttribute("students", students);
         model.addAttribute("grades", grades);
         model.addAttribute("canEdit", isTeacher);
+        model.addAttribute("isStudent", isStudent);
         model.addAttribute("currentUsername", username);
         model.addAttribute("averages", averages);
         model.addAttribute("subjectAverages", subjectAverages);
