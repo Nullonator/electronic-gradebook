@@ -46,7 +46,11 @@ public class GradebookController {
     }
 
     @GetMapping("/grades")
-    public String showGrades(@RequestParam(required = false) String search, Model model) {
+    public String showGrades(
+            @RequestParam(required = false) String studentSearch,
+            @RequestParam(required = false) String disciplineSearch,
+            Model model) {
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
 
@@ -77,16 +81,20 @@ public class GradebookController {
                     .toList();
         }
 
-        // Поиск
-        String q = (search == null) ? "" : search.trim().toLowerCase();
-        if (!q.isEmpty()) {
+        // Поиск по студенту
+        String qs = (studentSearch == null) ? "" : studentSearch.trim().toLowerCase();
+        if (!qs.isEmpty()) {
             students = students.stream()
-                    .filter(s -> s.getFullName().toLowerCase().contains(q)
-                            || (s.getUsername() != null && s.getUsername().toLowerCase().contains(q)))
+                    .filter(s -> s.getFullName().toLowerCase().contains(qs)
+                            || (s.getUsername() != null && s.getUsername().toLowerCase().contains(qs)))
                     .toList();
+        }
 
+        // Поиск по предмету
+        String qd = (disciplineSearch == null) ? "" : disciplineSearch.trim().toLowerCase();
+        if (!qd.isEmpty()) {
             grades = grades.stream()
-                    .filter(g -> g.getDiscipline().toLowerCase().contains(q))
+                    .filter(g -> g.getDiscipline().toLowerCase().contains(qd))
                     .toList();
         }
 
@@ -128,7 +136,7 @@ public class GradebookController {
                 .sorted()
                 .toList();
 
-        // Сводная таблица: готовые строки (student + cells)
+        // Сводная таблица
         List<Map<String, Object>> summaryRows = new ArrayList<>();
         for (Student s : students) {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -171,7 +179,8 @@ public class GradebookController {
         model.addAttribute("overallAverage", overallRounded);
         model.addAttribute("disciplines", disciplines);
         model.addAttribute("summaryRows", summaryRows);
-        model.addAttribute("search", search);
+        model.addAttribute("studentSearch", studentSearch);
+        model.addAttribute("disciplineSearch", disciplineSearch);
         return "grades";
     }
 
