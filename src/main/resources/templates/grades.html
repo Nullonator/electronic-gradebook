@@ -84,7 +84,7 @@
                     <option value="" disabled selected>Выберите студента</option>
                     <option th:each="student : ${students}"
                             th:value="${student.id}"
-                            th:text="${student.fullName} + ${student.username}"></option>
+                            th:text="${student.fullName} + ' (' + ${student.username} + ')'"></option>
                 </select>
                 <input type="text" name="discipline" placeholder="Предмет" required>
                 <input type="number" name="value" placeholder="Оценка (1-10)" min="1" max="10" required>
